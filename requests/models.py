@@ -81,6 +81,8 @@ class RequestEncodingMixin(object):
         """
 
         if isinstance(data, (str, bytes)):
+            if isinstance(data, bytes):
+                return data
             return to_native_string(data)
         elif hasattr(data, 'read'):
             return data
