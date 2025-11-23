@@ -398,6 +398,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         # non-ASCII characters. This allows users to automatically get the correct IDNA
         # behaviour. For strings containing only ASCII characters, we need to also verify
         # it doesn't start with a wildcard (*), before allowing the unencoded hostname.
+        # We also validate ASCII hostnames through IDNA encoding to catch invalid labels.
         if not unicode_is_ascii(host):
             try:
                 host = self._get_idna_encoded_host(host)
@@ -405,6 +406,12 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
                 raise InvalidURL('URL has an invalid label.')
         elif host.startswith(u'*'):
             raise InvalidURL('URL has an invalid label.')
+        else:
+            # Validate ASCII hostnames for invalid labels like .example.com
+            try:
+                self._get_idna_encoded_host(host)
+            except UnicodeError:
+                raise InvalidURL('URL has an invalid label.')
 
         # Carefully reconstruct the network location
         netloc = auth or ''
