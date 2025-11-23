@@ -979,6 +979,11 @@ def prepend_scheme_if_needed(url, new_scheme):
     if path is None:
         path = ''
 
+    # Reconstruct netloc with auth if present
+    # parse_url separates auth from netloc, but urlunparse needs it in netloc
+    if auth is not None:
+        netloc = f'{auth}@{netloc}'
+
     return urlunparse((scheme, netloc, path, '', query, fragment))
 
 
