@@ -329,6 +329,7 @@ class PreparedRequest(RequestEncodingMixin, RequestHooksMixin):
         """Prepares the given HTTP method."""
         self.method = method
         if self.method is not None:
+            self.method = to_native_string(self.method, 'utf-8')
             self.method = self.method.upper()
 
     def prepare_url(self, url, params):

@@ -425,7 +425,7 @@ class Session(SessionRedirectMixin):
             If Tuple, ('cert', 'key') pair.
         """
 
-        method = builtin_str(method)
+        method = to_native_string(method, 'utf-8')
 
         # Create the Request.
         req = Request(
