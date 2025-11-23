@@ -279,6 +279,36 @@ class RequestsTestCase(unittest.TestCase):
         r = requests.head(url=url)
         self.assertEqual(r.links['next']['rel'], 'next')
 
+    def test_get_request_without_body_no_content_length(self):
+        """Test that GET requests without data don't send Content-Length header."""
+        # Prepare a GET request without any data
+        req = requests.Request('GET', 'http://example.com')
+        prep = req.prepare()
+
+        # Content-Length should not be present for GET without body
+        self.assertNotIn('Content-Length', prep.headers)
+        self.assertIsNone(prep.body)
+
+    def test_post_request_with_data_has_content_length(self):
+        """Test that POST requests with data do send Content-Length header."""
+        # Prepare a POST request with data
+        req = requests.Request('POST', 'http://example.com', data={'key': 'value'})
+        prep = req.prepare()
+
+        # Content-Length should be present for POST with data
+        self.assertIn('Content-Length', prep.headers)
+        self.assertIsNotNone(prep.body)
+
+    def test_post_request_without_data_no_content_length(self):
+        """Test that POST requests without data don't send Content-Length header."""
+        # Prepare a POST request without data
+        req = requests.Request('POST', 'http://example.com')
+        prep = req.prepare()
+
+        # Content-Length should not be present for POST without data
+        self.assertNotIn('Content-Length', prep.headers)
+        self.assertIsNone(prep.body)
+
 
 if __name__ == '__main__':
     unittest.main()
