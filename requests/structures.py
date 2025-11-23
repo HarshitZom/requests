@@ -9,6 +9,10 @@ Data structures that power Requests.
 """
 
 import os
+try:
+    from collections.abc import MutableMapping
+except ImportError:
+    from collections import MutableMapping
 import collections
 from itertools import islice
 
@@ -34,7 +38,7 @@ class IteratorProxy(object):
         return "".join(islice(self.i, None, n))
 
 
-class CaseInsensitiveDict(collections.MutableMapping):
+class CaseInsensitiveDict(MutableMapping):
     """
     A case-insensitive ``dict``-like object.
 
@@ -94,7 +98,7 @@ class CaseInsensitiveDict(collections.MutableMapping):
         )
 
     def __eq__(self, other):
-        if isinstance(other, collections.Mapping):
+        if isinstance(other, MutableMapping):
             other = CaseInsensitiveDict(other)
         else:
             return NotImplemented
